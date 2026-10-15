@@ -17,6 +17,7 @@
 #include <PubSubClient.h>
 #include <Adafruit_BME280.h>
 #include <Adafruit_VEML7700.h>
+#include "types.h"
 
 // ------------------------------------------------------------------
 // Configuration
@@ -122,14 +123,8 @@ void IRAM_ATTR interruptionPluie() {
 // ------------------------------------------------------------------
 // Gestion des étapes et des tâches
 // ------------------------------------------------------------------
-enum Etape { ETAPE_SETUP, ETAPE_ACQUISITION, ETAPE_ENVOI, ETAPE_ATTENTE };
+// Les types Etape et Tache sont définis dans types.h
 Etape etape = ETAPE_SETUP;
-
-struct Tache {
-  const char* nom;
-  bool (*executer)();   // renvoie true quand la tâche a réussi
-  bool terminee;
-};
 
 unsigned long debutEtapeMs = 0;
 unsigned long debutCycleMs = 0;
