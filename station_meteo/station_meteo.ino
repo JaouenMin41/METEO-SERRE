@@ -53,6 +53,12 @@ const float MM_PAR_BASCULE   = 0.2794;   // pluie par basculement de l'auget
 const unsigned long ANTIREBOND_VENT_US  = 5000;     // 5 ms
 const unsigned long ANTIREBOND_PLUIE_US = 100000;   // 100 ms
 
+// Etalonnage du VEML7700 par rapport au luxmètre Voltcraft MS-1300 :
+//   lux_reels = ETALON_LUX_A * lux_capteur + ETALON_LUX_B
+// Valeurs tirées d'une mesure (luxmètre 436 lx / capteur 669 lx, éclairage de salle).
+const float ETALON_LUX_A = 0.652;
+const float ETALON_LUX_B = 0.0;
+
 // Valeurs ADC de la girouette (pont diviseur avec 10 kOhm vers la masse),
 // dans l'ordre 0°, 22,5°, 45°... A remplacer par des valeurs mesurées si possible.
 const int GIROUETTE_ADC[16] = {
@@ -243,7 +249,8 @@ bool tacheLireBME280() {
 bool tacheLireLuminosite() {
   float lux = capteurLumiere.readLux(VEML_LUX_AUTO);   // gain automatique (plein soleil)
   if (isnan(lux) || lux < 0) return false;
-  mesures.luminosite = lux;
+  mesures.luminosite = ETALON_LUX_A * lux + ETALON_LUX_B;
+  if (mesures.luminosite < 0) mesures.luminosite = 0;
   return true;
 }
 
