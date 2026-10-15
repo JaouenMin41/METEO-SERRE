@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Station météo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Station météo</h1>
+      <p class="sous-titre">XIAO ESP32-C6 · mise à jour toutes les 30 s</p>
+    </div>
+    <div class="etats">
+      <span class="pastille" id="etat-broker"><i></i><span>Broker : connexion…</span></span>
+      <span class="pastille" id="etat-station"><i></i><span>Station : inconnue</span></span>
+    </div>
+  </header>
+
+  <main>
+    <p class="maj" id="derniere-maj">En attente de la première mesure…</p>
+
+    <section class="tuiles">
+      <article class="tuile"><h2>Température</h2><p><b id="v-temperature">–</b> °C</p></article>
+      <article class="tuile"><h2>Humidité</h2><p><b id="v-humidite">–</b> %</p></article>
+      <article class="tuile"><h2>Pression</h2><p><b id="v-pression">–</b> hPa</p></article>
+      <article class="tuile"><h2>Luminosité</h2><p><b id="v-luminosite">–</b> lux</p></article>
+      <article class="tuile vent">
+        <h2>Vent</h2>
+        <div class="vent-contenu">
+          <svg viewBox="-50 -50 100 100" class="boussole" aria-hidden="true">
+            <circle r="44" class="cadran"/>
+            <text y="-32" class="point">N</text><text x="34" y="4" class="point">E</text>
+            <text y="40" class="point">S</text><text x="-34" y="4" class="point">O</text>
+            <g id="fleche"><path d="M0,-30 L7,6 L0,0 L-7,6 Z" class="aiguille"/></g>
+          </svg>
+          <p><b id="v-vent">–</b> km/h<br><span id="v-direction">–</span></p>
+        </div>
+      </article>
+      <article class="tuile"><h2>Pluie (30 s)</h2><p><b id="v-pluie">–</b> mm</p><small>Total depuis démarrage : <span id="v-pluie-totale">–</span> mm</small></article>
+    </section>
+
+    <section class="graphes">
+      <div class="graphe"><h2>Température (°C)</h2><canvas id="g-temperature"></canvas></div>
+      <div class="graphe"><h2>Humidité (%)</h2><canvas id="g-humidite"></canvas></div>
+      <div class="graphe"><h2>Pression (hPa)</h2><canvas id="g-pression"></canvas></div>
+      <div class="graphe"><h2>Vent (km/h)</h2><canvas id="g-vent"></canvas></div>
+      <div class="graphe"><h2>Luminosité (lux)</h2><canvas id="g-luminosite"></canvas></div>
+      <div class="graphe"><h2>Pluie par mesure (mm)</h2><canvas id="g-pluie"></canvas></div>
+    </section>
+
+    <footer>
+      <span id="nb-points">0 mesure en mémoire</span>
+      <button id="effacer" type="button">Effacer l'historique</button>
+    </footer>
+  </main>
+
+  <script src="lib/chart.umd.js"></script>
+  <script src="lib/mqtt.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
