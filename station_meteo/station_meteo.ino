@@ -25,13 +25,15 @@
 const char* WIFI_SSID        = "VOTRE_SSID";
 const char* WIFI_MDP         = "VOTRE_MOT_DE_PASSE_WIFI";
 
-const char* MQTT_SERVEUR     = "IP_DU_BROKER";   // adresse de ton broker
+// Broker public de test : pas d'identifiant, préfixe "jaouen-test" pour ne pas
+// croiser les messages des autres utilisateurs (mêmes topics que le dashboard)
+const char* MQTT_SERVEUR     = "test.mosquitto.org";
 const int   MQTT_PORT        = 1883;
-const char* MQTT_UTILISATEUR = "station";        // "" si pas d'identifiant
-const char* MQTT_MDP         = "VOTRE_MOT_DE_PASSE_MQTT";
-const char* MQTT_ID_CLIENT   = "station-meteo-xiao";
-const char* TOPIC_MESURES    = "station/meteo/mesures";
-const char* TOPIC_ETAT       = "station/meteo/etat";
+const char* MQTT_UTILISATEUR = "";               // "" si pas d'identifiant
+const char* MQTT_MDP         = "";
+const char* MQTT_ID_CLIENT   = "jaouen-station-meteo-xiao";  // doit être unique sur le broker
+const char* TOPIC_MESURES    = "jaouen-test/meteo/mesures";
+const char* TOPIC_ETAT       = "jaouen-test/meteo/etat";
 
 const unsigned long PERIODE_CYCLE_MS   = 30000;  // une mesure toutes les 30 s
 const unsigned long DELAI_REESSAI_MS   = 500;    // pause entre deux essais d'une tâche
