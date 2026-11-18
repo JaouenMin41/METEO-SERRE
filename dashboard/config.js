@@ -3,8 +3,9 @@
 // MQTT sur WebSocket. Il faut donc activer un listener WebSocket sur le broker
 // (voir README.md), par exemple sur le port 9001.
 window.CONFIG = {
-  // Broker public de test (pas d'identifiant). Si la page est en https : wss://test.mosquitto.org:8081
-  url: "ws://test.mosquitto.org:8080",
+  // Broker public de test (pas d'identifiant). wss:// (chiffré) marche partout,
+  // y compris quand la page est servie en https
+  url: "wss://test.mosquitto.org:8081",
   utilisateur: "",
   motDePasse: "",
   // Préfixe "jaouen-test" pour ne pas recevoir les messages des autres utilisateurs du broker
