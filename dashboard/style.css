@@ -59,9 +59,12 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 .tuile small { color: var(--texte-2); }
 .tuile.vent { grid-column: span 2; }
 .vent-contenu { display: flex; align-items: center; gap: 16px; }
-.boussole { width: 90px; height: 90px; flex: none; }
+.boussole { width: 120px; height: 120px; flex: none; }
 .cadran { fill: none; stroke: var(--bord); stroke-width: 2; }
-.point { fill: var(--texte-2); font-size: 11px; text-anchor: middle; }
+.point { fill: var(--texte-2); font-size: 10px; text-anchor: middle; }
+.point.cardinal { fill: var(--texte); font-weight: 700; font-size: 12px; }
+.rose { fill: var(--bord); }
+.graduation { stroke: var(--texte-2); stroke-width: 1.5; }
 .aiguille { fill: var(--accent); }
 #fleche { transition: transform .6s ease; }
 

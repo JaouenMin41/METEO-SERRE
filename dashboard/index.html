@@ -29,11 +29,19 @@
       <article class="tuile vent">
         <h2>Vent</h2>
         <div class="vent-contenu">
-          <svg viewBox="-50 -50 100 100" class="boussole" aria-hidden="true">
-            <circle r="44" class="cadran"/>
-            <text y="-32" class="point">N</text><text x="34" y="4" class="point">E</text>
-            <text y="40" class="point">S</text><text x="-34" y="4" class="point">O</text>
-            <g id="fleche"><path d="M0,-30 L7,6 L0,0 L-7,6 Z" class="aiguille"/></g>
+          <svg viewBox="-60 -60 120 120" class="boussole" aria-hidden="true">
+            <path d="M0,-34 L6,-6 L34,0 L6,6 L0,34 L-6,6 L-34,0 L-6,-6 Z" class="rose"/>
+            <path d="M0,-24 L4,-4 L24,0 L4,4 L0,24 L-4,4 L-24,0 L-4,-4 Z" class="rose" transform="rotate(45)"/>
+            <circle r="36" class="cadran"/>
+            <line y1="-36" y2="-31" class="graduation" transform="rotate(0)"/><text x="0.0" y="-44.0" class="point cardinal">N</text>
+            <line y1="-36" y2="-31" class="graduation" transform="rotate(45)"/><text x="33.9" y="-29.9" class="point">NE</text>
+            <line y1="-36" y2="-31" class="graduation" transform="rotate(90)"/><text x="48.0" y="4.0" class="point cardinal">E</text>
+            <line y1="-36" y2="-31" class="graduation" transform="rotate(135)"/><text x="33.9" y="37.9" class="point">SE</text>
+            <line y1="-36" y2="-31" class="graduation" transform="rotate(180)"/><text x="0.0" y="52.0" class="point cardinal">S</text>
+            <line y1="-36" y2="-31" class="graduation" transform="rotate(225)"/><text x="-33.9" y="37.9" class="point">SO</text>
+            <line y1="-36" y2="-31" class="graduation" transform="rotate(270)"/><text x="-48.0" y="4.0" class="point cardinal">O</text>
+            <line y1="-36" y2="-31" class="graduation" transform="rotate(315)"/><text x="-33.9" y="-29.9" class="point">NO</text>
+            <g id="fleche"><path d="M0,-32 L7,6 L0,0 L-7,6 Z" class="aiguille"/></g>
           </svg>
           <p><b id="v-vent">–</b> km/h<br><span id="v-direction">–</span></p>
         </div>
