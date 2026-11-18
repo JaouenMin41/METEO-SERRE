@@ -3,11 +3,13 @@
 // MQTT sur WebSocket. Il faut donc activer un listener WebSocket sur le broker
 // (voir README.md), par exemple sur le port 9001.
 window.CONFIG = {
-  url: "ws://IP_DU_BROKER:9001",   // ws://IP_DU_BROKER:PORT_WEBSOCKET (wss:// si TLS)
-  utilisateur: "dashboard",        // "" si pas d'identifiant
-  motDePasse: "VOTRE_MOT_DE_PASSE_MQTT",
-  topicMesures: "station/meteo/mesures",
-  topicEtat: "station/meteo/etat",
+  // Broker public de test (pas d'identifiant). Si la page est en https : wss://test.mosquitto.org:8081
+  url: "ws://test.mosquitto.org:8080",
+  utilisateur: "",
+  motDePasse: "",
+  // Préfixe "jaouen-test" pour ne pas recevoir les messages des autres utilisateurs du broker
+  topicMesures: "jaouen-test/meteo/mesures",
+  topicEtat: "jaouen-test/meteo/etat",
   dureeHistoriqueH: 24,            // historique gardé dans le navigateur (heures)
   periodeAttendueS: 30             // période d'envoi de la station
 };
