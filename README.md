@@ -11,6 +11,7 @@ avec un dashboard web pour les afficher.
 | `station_meteo/` | Sketch Arduino de la station. Machine à états bloquante dans `loop()` : **SETUP → ACQUISITION → ENVOI MQTT** (on ne passe à l'étape suivante que quand toutes les tâches de l'étape sont faites). |
 | `dashboard/` | Dashboard web statique (HTML/JS) qui se connecte au broker en MQTT sur WebSocket. Voir `dashboard/README.md`. |
 | `analyse/` | Analyse des sketchs de test et choix d'intégration. |
+| `lora/` | Étape suivante : envoi des mesures par radio LoRa vers un récepteur qui les republie sur MQTT. Voir `lora/README.md`. |
 
 ## Topics MQTT
 
