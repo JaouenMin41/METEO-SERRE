@@ -3,7 +3,7 @@
 //
 // On envoie des entiers plutôt que du texte JSON : le paquet fait 20 octets
 // au lieu d'environ 200, donc le temps d'émission (et le temps de parole
-// imposé en 868 MHz) est 10 fois plus court.
+// imposé en 433 MHz) est 10 fois plus court.
 
 #pragma once
 #include <stdint.h>
