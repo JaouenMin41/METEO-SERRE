@@ -1,4 +1,4 @@
-// Récepteur LoRa -> MQTT - XIAO ESP32-C6 + module LoRa SX1262
+// Récepteur LoRa -> MQTT - XIAO ESP32-C6 + module LoRa 433 MHz
 // Reçoit les paquets de la station (emetteur_lora/) et les republie sur le
 // broker MQTT, dans le même JSON et sur le même topic que station_meteo/ :
 // le dashboard fonctionne sans modification.
@@ -11,13 +11,13 @@
 // en cours sont terminées. Une tâche qui échoue est relancée.
 //
 // Bibliothèques (gestionnaire de bibliothèques) :
-//   - RadioLib (Jan Gromes)
+//   - LoRa (Sandeep Mistry)
 //   - PubSubClient (Nick O'Leary)
 
 #include <SPI.h>
 #include <WiFi.h>
 #include <PubSubClient.h>
-#include <RadioLib.h>
+#include <LoRa.h>
 #include "types.h"
 #include "paquet_lora.h"
 
@@ -48,18 +48,16 @@ const char* GIROUETTE_NOM[16] = {
 };
 
 // ------------------------------------------------------------------
-// Brochage du module LoRa (même câblage que l'émetteur, A ADAPTER)
+// Brochage du module LoRa (même carte que l'émetteur)
 // SPI : D8 = SCK, D9 = MISO, D10 = MOSI
 // ------------------------------------------------------------------
-#define PIN_LORA_NSS   D3
-#define PIN_LORA_DIO1  D2
-#define PIN_LORA_BUSY  D7
-#define PIN_LORA_RESET RADIOLIB_NC
+#define PIN_LORA_NSS   D2
+#define PIN_LORA_RESET D3
+#define PIN_LORA_DIO0  D1
 
 // ------------------------------------------------------------------
 // Objets globaux
 // ------------------------------------------------------------------
-SX1262       radio = new Module(PIN_LORA_NSS, PIN_LORA_DIO1, PIN_LORA_RESET, PIN_LORA_BUSY);
 WiFiClient   clientWifi;
 PubSubClient mqtt(clientWifi);
 
@@ -70,10 +68,6 @@ int        paquetsPerdus = 0;
 long       dernierNumero = -1;
 unsigned long dernierPaquetMs = 0;
 bool       silenceSignale = false;
-
-// L'interruption DIO1 prévient qu'un paquet est arrivé
-volatile bool paquetRecu = false;
-void IRAM_ATTR interruptionLora() { paquetRecu = true; }
 
 // ------------------------------------------------------------------
 // Gestion des étapes et des tâches (identique à la station)
@@ -115,14 +109,14 @@ void changerEtape(Etape nouvelle) {
 // Tâches de l'étape 1 : SETUP
 // ------------------------------------------------------------------
 bool tacheInitLora() {
-  int etat = radio.begin(LORA_FREQUENCE_MHZ, LORA_BANDE_KHZ, LORA_SF, LORA_CR,
-                         LORA_SYNC_WORD, LORA_PUISSANCE_DBM, LORA_PREAMBULE);
-  if (etat != RADIOLIB_ERR_NONE) {
-    Serial.print("  code d'erreur RadioLib : ");
-    Serial.println(etat);
-    return false;
-  }
-  radio.setPacketReceivedAction(interruptionLora);
+  SPI.begin(D8, D9, D10, PIN_LORA_NSS);
+  LoRa.setPins(PIN_LORA_NSS, PIN_LORA_RESET, PIN_LORA_DIO0);
+  if (!LoRa.begin(LORA_FREQUENCE_HZ)) return false;
+  LoRa.setSpreadingFactor(LORA_SF);
+  LoRa.setSignalBandwidth(LORA_BANDE_HZ);
+  LoRa.setCodingRate4(LORA_CR);
+  LoRa.setSyncWord(LORA_SYNC_WORD);
+  LoRa.enableCrc();
   return true;
 }
 
@@ -160,26 +154,29 @@ const int NB_TACHES_SETUP = sizeof(tachesSetup) / sizeof(tachesSetup[0]);
 // Tâches de l'étape 2 : RECEPTION
 // ------------------------------------------------------------------
 bool tacheEcouter() {
-  // Met le module en écoute (une seule fois par cycle)
-  paquetRecu = false;
-  return radio.startReceive() == RADIOLIB_ERR_NONE;
+  // Remet le module au repos : c'est parsePacket() qui relance l'écoute
+  // à chaque appel (comme l'exemple LoRaReceiver de la bibliothèque)
+  LoRa.idle();
+  return true;
 }
 
 bool tacheRecevoirPaquet() {
-  if (!paquetRecu) return false;      // rien reçu : on réessaie au prochain tour
-  paquetRecu = false;
+  int taille = LoRa.parsePacket();
+  if (taille == 0) return false;      // rien reçu : on réessaie au prochain tour
 
-  size_t taille = radio.getPacketLength();
-  int etat = radio.readData((uint8_t*) &paquet, sizeof(paquet));
-  if (etat != RADIOLIB_ERR_NONE || taille != sizeof(paquet)
-      || paquet.idStation != LORA_ID_STATION || paquet.version != LORA_VERSION) {
-    Serial.println("  paquet ignore (erreur CRC ou autre emetteur)");
-    radio.startReceive();
+  if (taille != sizeof(paquet)) {
+    while (LoRa.available()) LoRa.read();
+    Serial.println("  paquet ignore (taille inattendue, autre emetteur ?)");
+    return false;
+  }
+  LoRa.readBytes((uint8_t*) &paquet, sizeof(paquet));
+  if (paquet.idStation != LORA_ID_STATION || paquet.version != LORA_VERSION) {
+    Serial.println("  paquet ignore (autre emetteur ou autre version)");
     return false;
   }
 
-  rssi = radio.getRSSI();
-  snr  = radio.getSNR();
+  rssi = LoRa.packetRssi();
+  snr  = LoRa.packetSnr();
   if (dernierNumero >= 0 && paquet.numero != 0) {   // numero 0 = station redemarree
     uint16_t attendu = (uint16_t)(dernierNumero + 1);
     paquetsPerdus += (uint16_t)(paquet.numero - attendu);

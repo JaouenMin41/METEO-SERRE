@@ -1,4 +1,4 @@
-// Station météo LoRa (émetteur) - XIAO ESP32-C6 + module LoRa SX1262
+// Station météo LoRa (émetteur) - XIAO ESP32-C6 + module LoRa 433 MHz
 // Même programme que station_meteo/, mais les mesures partent par radio LoRa
 // au lieu du Wi-Fi/MQTT. Le récepteur (recepteur_lora/) les republie sur MQTT.
 //
@@ -13,11 +13,11 @@
 // Bibliothèques (gestionnaire de bibliothèques) :
 //   - Adafruit BME280 Library
 //   - Adafruit VEML7700 Library
-//   - RadioLib (Jan Gromes)
+//   - LoRa (Sandeep Mistry)
 
 #include <Wire.h>
 #include <SPI.h>
-#include <RadioLib.h>
+#include <LoRa.h>
 #include <Adafruit_BME280.h>
 #include <Adafruit_VEML7700.h>
 #include "types.h"
@@ -35,17 +35,15 @@ const unsigned long DUREE_MAX_ETAPE_MS = 60000;  // au-delà, on redémarre la c
 // ------------------------------------------------------------------
 #define PIN_SDA        D4    // GPIO 22
 #define PIN_SCL        D5    // GPIO 23
-#define PIN_VENT       D1    // GPIO 1  - anémomètre (ILS)
+#define PIN_VENT       D7    // GPIO 17 - anémomètre (ILS) : était sur D1, pris par DIO0 du LoRa (A CONFIRMER)
 #define PIN_GIROUETTE  A0    // GPIO 0  - girouette (A1 = D1, déjà pris par l'anémomètre)
 #define PIN_PLUIE      D6    // GPIO 16 - pluviomètre (ILS)
 
-// Module LoRa SX1262 sur le bus SPI (D8 = SCK, D9 = MISO, D10 = MOSI).
-// Il ne reste que D2, D3 et D7 de libres : RESET n'est pas câblé
-// (le module redémarre avec la carte). A ADAPTER selon ton module.
-#define PIN_LORA_NSS   D3    // GPIO 21 - sélection du module (CS)
-#define PIN_LORA_DIO1  D2    // GPIO 2  - interruption "émission terminée"
-#define PIN_LORA_BUSY  D7    // GPIO 17 - module occupé
-#define PIN_LORA_RESET RADIOLIB_NC
+// Module LoRa sur le bus SPI (D8 = SCK, D9 = MISO, D10 = MOSI).
+// Mêmes broches que le sketch de test Sender_LORA_TEST_METEO qui fonctionne.
+#define PIN_LORA_NSS   D2    // GPIO 2  - sélection du module (CS)
+#define PIN_LORA_RESET D3    // GPIO 21 - reset du module
+#define PIN_LORA_DIO0  D1    // GPIO 1  - interruption du module
 
 // ------------------------------------------------------------------
 // Constantes des capteurs (doc HD0202)
@@ -77,8 +75,6 @@ const char* GIROUETTE_NOM[16] = {
 // ------------------------------------------------------------------
 Adafruit_BME280   bme;
 Adafruit_VEML7700 capteurLumiere;
-SX1262            radio = new Module(PIN_LORA_NSS, PIN_LORA_DIO1,
-                                     PIN_LORA_RESET, PIN_LORA_BUSY);
 uint16_t          numeroPaquet = 0;
 
 // Mesures du cycle en cours
@@ -196,13 +192,15 @@ bool tacheInitCompteurs() {
 }
 
 bool tacheInitLora() {
-  int etat = radio.begin(LORA_FREQUENCE_MHZ, LORA_BANDE_KHZ, LORA_SF, LORA_CR,
-                         LORA_SYNC_WORD, LORA_PUISSANCE_DBM, LORA_PREAMBULE);
-  if (etat != RADIOLIB_ERR_NONE) {
-    Serial.print("  code d'erreur RadioLib : ");
-    Serial.println(etat);
-    return false;
-  }
+  SPI.begin(D8, D9, D10, PIN_LORA_NSS);
+  LoRa.setPins(PIN_LORA_NSS, PIN_LORA_RESET, PIN_LORA_DIO0);
+  if (!LoRa.begin(LORA_FREQUENCE_HZ)) return false;
+  LoRa.setSpreadingFactor(LORA_SF);
+  LoRa.setSignalBandwidth(LORA_BANDE_HZ);
+  LoRa.setCodingRate4(LORA_CR);
+  LoRa.setSyncWord(LORA_SYNC_WORD);
+  LoRa.setTxPower(LORA_PUISSANCE_DBM);
+  LoRa.enableCrc();
   return true;
 }
 
@@ -325,13 +323,10 @@ bool tachePreparerPaquet() {
 }
 
 bool tacheEmettrePaquet() {
-  // transmit() attend la fin de l'émission (environ 250 ms en SF9)
-  int etat = radio.transmit((uint8_t*) &paquet, sizeof(paquet));
-  if (etat != RADIOLIB_ERR_NONE) {
-    Serial.print("  code d'erreur RadioLib : ");
-    Serial.println(etat);
-    return false;
-  }
+  // endPacket() attend la fin de l'émission (environ 250 ms en SF9)
+  if (!LoRa.beginPacket()) return false;
+  LoRa.write((uint8_t*) &paquet, sizeof(paquet));
+  if (!LoRa.endPacket()) return false;
   numeroPaquet++;
   return true;
 }

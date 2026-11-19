@@ -27,10 +27,10 @@ struct __attribute__((packed)) PaquetLora {
 // sizeof(PaquetLora) = 22 octets
 
 // Réglages radio : DOIVENT être identiques sur les deux cartes.
-const float   LORA_FREQUENCE_MHZ = 868.1;  // bande EU868
-const float   LORA_BANDE_KHZ     = 125.0;
-const uint8_t LORA_SF            = 9;      // facteur d'étalement (7 = rapide, 12 = longue portée)
-const uint8_t LORA_CR            = 7;      // codage 4/7
-const uint8_t LORA_SYNC_WORD     = 0x12;   // réseau privé (pas LoRaWAN)
-const int8_t  LORA_PUISSANCE_DBM = 14;     // 14 dBm = maximum autorisé en EU868
-const uint16_t LORA_PREAMBULE    = 8;
+// Bibliothèque "LoRa" (Sandeep Mistry), comme dans le sketch de test qui marche.
+const long    LORA_FREQUENCE_HZ  = 433E6;  // bande 433 MHz (433,05 - 434,79 MHz)
+const long    LORA_BANDE_HZ      = 125E3;
+const int     LORA_SF            = 9;      // facteur d'étalement (7 = rapide, 12 = longue portée)
+const int     LORA_CR            = 7;      // codage 4/7
+const int     LORA_SYNC_WORD     = 0x12;   // réseau privé, mettre la même valeur sur les 2 cartes
+const int     LORA_PUISSANCE_DBM = 10;     // 10 mW = maximum autorisé en 433 MHz en Europe
